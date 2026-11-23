@@ -1,0 +1,44 @@
+# Build outputs
+bin/
+obj/
+
+# IDE
+.vs/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+appsettings.Development.json
+appsettings.Local.json
+*.env
+.env.local
+
+# Database
+*.db
+*.sqlite
+
+# Logs
+logs/
+*.log
+
+# Test results
+TestResults/
+*.trx
+
+# Docker
+docker-compose.override.yml
+
+# NuGet
+packages/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Generated
+*.generated.cs

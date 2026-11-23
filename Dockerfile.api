@@ -1,0 +1,35 @@
+# Build stage
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy solution and project files
+COPY ["ServiceHub.sln", "./"]
+COPY ["src/ServiceHub.Api/ServiceHub.Api.csproj", "src/ServiceHub.Api/"]
+COPY ["src/ServiceHub.Application/ServiceHub.Application.csproj", "src/ServiceHub.Application/"]
+COPY ["src/ServiceHub.Domain/ServiceHub.Domain.csproj", "src/ServiceHub.Domain/"]
+COPY ["src/ServiceHub.Infrastructure/ServiceHub.Infrastructure.csproj", "src/ServiceHub.Infrastructure/"]
+COPY ["tests/ServiceHub.Tests/ServiceHub.Tests.csproj", "tests/ServiceHub.Tests/"]
+COPY ["Directory.Packages.props", "./"]
+COPY ["Directory.Build.props", "./"]
+
+# Restore dependencies
+RUN dotnet restore "ServiceHub.sln"
+
+# Copy source code
+COPY . .
+
+# Build and publish
+WORKDIR "/src/src/ServiceHub.Api"
+RUN dotnet publish "ServiceHub.Api.csproj" -c Release -o /app/publish --no-restore
+
+# Runtime stage
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+EXPOSE 80
+EXPOSE 443
+
+# Install curl for health checks
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "ServiceHub.Api.dll"]
