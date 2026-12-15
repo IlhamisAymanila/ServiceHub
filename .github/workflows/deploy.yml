@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: 'Docker image tag to deploy'
+        required: true
+        default: 'latest'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build solution
+        run: dotnet build ServiceHub.sln --no-restore
+
+      - name: Run tests
+        run: dotnet test ServiceHub.sln --no-restore
+
+      - name: Deploy to ${{ github.event.inputs.environment }}
+        run: |
+          echo "Deploying API image tag ${{ github.event.inputs.image_tag }} to ${{ github.event.inputs.environment }}"
+          echo "Environment variables are configured via GitHub Environments secrets"
+          echo "Deployment placeholder - configure with your deployment target (e.g., Azure, AWS, Docker VPS)"

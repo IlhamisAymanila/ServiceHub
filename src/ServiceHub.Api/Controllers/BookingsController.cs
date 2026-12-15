@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using ServiceHub.Application.Common.DTOs;
 using ServiceHub.Application.Features.Bookings.Commands;
 using ServiceHub.Application.Features.Bookings.Queries;
+using System;
 
 namespace ServiceHub.Api.Controllers;
 
@@ -63,16 +64,24 @@ public class BookingsController : ControllerBase
     /// </summary>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(BookingDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetBooking(Guid id, CancellationToken cancellationToken)
     {
-        var query = new GetBookingByIdQuery(id);
-        var result = await _mediator.Send(query, cancellationToken);
-        
-        if (result == null)
-            return NotFound();
-            
-        return Ok(result);
+        try
+        {
+            var query = new GetBookingByIdQuery(id);
+            var result = await _mediator.Send(query, cancellationToken);
+
+            if (result == null)
+                return NotFound();
+
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     /// <summary>
@@ -87,9 +96,16 @@ public class BookingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ConfirmBooking(Guid id, CancellationToken cancellationToken)
     {
-        var command = new ConfirmBookingCommand(id);
-        var result = await _mediator.Send(command, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var command = new ConfirmBookingCommand(id);
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     /// <summary>
@@ -110,8 +126,15 @@ public class BookingsController : ControllerBase
         if (id != command.Id)
             return BadRequest("ID mismatch");
 
-        var result = await _mediator.Send(command, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     /// <summary>
@@ -132,8 +155,15 @@ public class BookingsController : ControllerBase
         if (id != command.Id)
             return BadRequest("ID mismatch");
 
-        var result = await _mediator.Send(command, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 
     /// <summary>
@@ -148,8 +178,15 @@ public class BookingsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CompleteBooking(Guid id, CancellationToken cancellationToken)
     {
-        var command = new CompleteBookingCommand(id);
-        var result = await _mediator.Send(command, cancellationToken);
-        return Ok(result);
+        try
+        {
+            var command = new CompleteBookingCommand(id);
+            var result = await _mediator.Send(command, cancellationToken);
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
     }
 }

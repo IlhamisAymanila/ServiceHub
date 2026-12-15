@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ServiceHub.Application.Common.Interfaces;
 using ServiceHub.Domain.Common;
 using ServiceHub.Domain.Entities;
 using ServiceHub.Domain.Enums;
@@ -9,7 +10,7 @@ namespace ServiceHub.Infrastructure.Data;
 /// <summary>
 /// EF Core DbContext for ServiceHub
 /// </summary>
-public class ServiceHubDbContext : DbContext
+public class ServiceHubDbContext : DbContext, IServiceHubDbContext
 {
     public ServiceHubDbContext(DbContextOptions<ServiceHubDbContext> options) : base(options) { }
     
@@ -20,6 +21,8 @@ public class ServiceHubDbContext : DbContext
     public DbSet<Service> Services => Set<Service>();
     public DbSet<Availability> Availabilities => Set<Availability>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
+    public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

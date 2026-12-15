@@ -28,8 +28,7 @@ public class ServiceConfiguration : IEntityTypeConfiguration<Service>
             .HasMaxLength(100);
         
         builder.Property(s => s.Price)
-            .IsRequired()
-            .HasPrecision(10, 2);
+            .IsRequired();
         
         builder.Property(s => s.DurationMinutes)
             .IsRequired();

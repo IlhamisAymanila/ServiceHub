@@ -36,7 +36,6 @@ public class ServiceProviderConfiguration : IEntityTypeConfiguration<ServiceProv
             .HasMaxLength(500);
         
         builder.Property(sp => sp.AverageRating)
-            .HasPrecision(3, 2)
             .HasDefaultValue(0);
         
         // One-to-one with User (shared primary key)

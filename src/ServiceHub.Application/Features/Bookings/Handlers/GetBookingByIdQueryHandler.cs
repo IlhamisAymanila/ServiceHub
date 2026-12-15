@@ -11,14 +11,18 @@ namespace ServiceHub.Application.Features.Bookings.Handlers;
 public class GetBookingByIdQueryHandler : IRequestHandler<GetBookingByIdQuery, BookingDto?>
 {
     private readonly IBookingService _bookingService;
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetBookingByIdQueryHandler(IBookingService bookingService)
+    public GetBookingByIdQueryHandler(IBookingService bookingService, ICurrentUserService currentUserService)
     {
         _bookingService = bookingService;
+        _currentUserService = currentUserService;
     }
 
     public async Task<BookingDto?> Handle(GetBookingByIdQuery request, CancellationToken cancellationToken)
     {
-        return await _bookingService.GetByIdAsync(request.Id, cancellationToken);
+        var userId = _currentUserService.UserId;
+        var role = _currentUserService.Role;
+        return await _bookingService.GetByIdAsync(request.Id, userId, role, cancellationToken);
     }
 }

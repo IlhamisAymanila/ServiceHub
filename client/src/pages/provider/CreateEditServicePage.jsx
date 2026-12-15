@@ -56,7 +56,7 @@ const CreateEditServicePage = () => {
         await saveService(data);
       }
       toast.success(isEditing ? 'Service updated successfully' : 'Service created successfully');
-      navigate('/services');
+      navigate('/provider/services');
     } catch (err) {
       // Error handled by useMutation
     }
@@ -80,7 +80,7 @@ const CreateEditServicePage = () => {
 return (
     <div className="page-container max-w-2xl mx-auto">
       <div className="mb-8">
-        <Link to="/services" className="text-primary-600 hover:text-primary-700 text-sm font-medium flex items-center">
+        <Link to="/provider/services" className="text-primary-600 hover:text-primary-700 text-sm font-medium flex items-center">
           <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
@@ -174,7 +174,7 @@ return (
             />
 
             <div className="flex justify-end gap-3 pt-4">
-              <Link to="/services">
+              <Link to="/provider/services">
                 <Button type="button" variant="secondary">Cancel</Button>
               </Link>
               <Button type="submit" loading={loading}>

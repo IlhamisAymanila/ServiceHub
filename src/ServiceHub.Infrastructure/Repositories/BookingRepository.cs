@@ -49,8 +49,10 @@ public class BookingRepository : RepositoryBase<Booking>, IBookingRepository
 
     public async Task<IReadOnlyList<Booking>> GetByProviderAndDateAsync(Guid providerId, DateTime date, CancellationToken cancellationToken = default)
     {
+        var startOfDay = date.Date;
+        var endOfDay = startOfDay.AddDays(1);
         return await _dbSet
-            .Where(b => b.ProviderId == providerId && b.BookingDate.Date == date.Date)
+            .Where(b => b.ProviderId == providerId && b.BookingDate >= startOfDay && b.BookingDate < endOfDay)
             .Include(b => b.Service)
             .Include(b => b.Customer)
             .OrderBy(b => b.StartTime)
@@ -61,7 +63,7 @@ public class BookingRepository : RepositoryBase<Booking>, IBookingRepository
     {
         var now = DateTime.UtcNow;
         return await _dbSet
-            .Where(b => b.CustomerId == customerId && 
+            .Where(b => b.CustomerId == customerId &&
                        (b.BookingDate > now.Date || (b.BookingDate == now.Date && b.StartTime > now.TimeOfDay)) &&
                        (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
             .Include(b => b.Service)
@@ -75,7 +77,7 @@ public class BookingRepository : RepositoryBase<Booking>, IBookingRepository
     {
         var now = DateTime.UtcNow;
         return await _dbSet
-            .Where(b => b.ProviderId == providerId && 
+            .Where(b => b.ProviderId == providerId &&
                        (b.BookingDate > now.Date || (b.BookingDate == now.Date && b.StartTime > now.TimeOfDay)) &&
                        (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
             .Include(b => b.Service)
@@ -87,17 +89,19 @@ public class BookingRepository : RepositoryBase<Booking>, IBookingRepository
 
     public async Task<bool> HasConflictingBookingAsync(Guid providerId, DateTime date, TimeSpan startTime, TimeSpan endTime, Guid? excludeBookingId = null, CancellationToken cancellationToken = default)
     {
-        var query = _dbSet.Where(b => 
-            b.ProviderId == providerId && 
-            b.BookingDate.Date == date.Date &&
-            b.Status != BookingStatus.Cancelled &&
-            b.Status != BookingStatus.Rejected &&
+        var startOfDay = date.Date;
+        var endOfDay = startOfDay.AddDays(1);
+        var bookings = await _dbSet
+            .Where(b => b.ProviderId == providerId &&
+                        b.BookingDate >= startOfDay &&
+                        b.BookingDate < endOfDay &&
+                        b.Status != BookingStatus.Cancelled &&
+                        b.Status != BookingStatus.Rejected)
+            .ToListAsync(cancellationToken);
+
+        return bookings.Any(b =>
+            (excludeBookingId == null || b.Id != excludeBookingId.Value) &&
             b.StartTime < endTime &&
             b.EndTime > startTime);
-
-        if (excludeBookingId.HasValue)
-            query = query.Where(b => b.Id != excludeBookingId.Value);
-
-        return await query.AnyAsync(cancellationToken);
     }
 }

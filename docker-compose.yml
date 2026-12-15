@@ -1,20 +1,20 @@
 version: '3.8'
 
 services:
-  # SQL Server Database
+  # SQL Server Database - SA account for administration only
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: servicehub-sqlserver
     environment:
       ACCEPT_EULA: "Y"
-      SA_PASSWORD: "YourStrong@Passw0rd"
+      SA_PASSWORD: ${SA_PASSWORD}
       MSSQL_PID: "Developer"
     volumes:
       - sqlserver_data:/var/opt/mssql
     ports:
       - "1433:1433"
     healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P YourStrong@Passw0rd -Q 'SELECT 1'"]
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P ${SA_PASSWORD} -Q 'SELECT 1'"]
       interval: 10s
       timeout: 10s
       retries: 10
@@ -22,26 +22,44 @@ services:
     networks:
       - servicehub-network
 
-  # ASP.NET Core API
+  # Database initialization - creates servicehub_app login/user with minimal permissions
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: servicehub-db-init
+    environment:
+      SA_PASSWORD: ${SA_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./docker-init:/init:ro
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command: >
+      /opt/mssql-tools18/bin/sqlcmd -C -S sqlserver -U sa -P ${SA_PASSWORD}
+      -v DB_PASSWORD="${DB_PASSWORD}" -i /init/init.sql
+    networks:
+      - servicehub-network
+
+  # ASP.NET Core API - connects as servicehub_app, not sa
   api:
     build:
       context: .
       dockerfile: Dockerfile.api
-    # Build args for .NET
     container_name: servicehub-api
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: "http://+:80"
-      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ServiceHub;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;"
-      JwtSettings__SecretKey: ${JWT_SECRET_KEY:-your-super-secret-key-with-at-least-32-characters-for-hmac-sha256}
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ServiceHub;User Id=servicehub_app;Password=${DB_PASSWORD};TrustServerCertificate=True;"
+      JwtSettings__SecretKey: ${JWT_SECRET_KEY}
       JwtSettings__Issuer: ServiceHub
       JwtSettings__Audience: ServiceHub.Client
       JwtSettings__ExpiryMinutes: 60
     ports:
       - "5000:80"
     depends_on:
-      sqlserver:
-        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
     networks:
       - servicehub-network
 

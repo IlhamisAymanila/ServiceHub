@@ -17,8 +17,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.HasKey(b => b.Id);
         
         builder.Property(b => b.BookingDate)
-            .IsRequired()
-            .HasColumnType("date");
+            .IsRequired();
         
         builder.Property(b => b.StartTime)
             .IsRequired();
@@ -32,8 +31,7 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .HasDefaultValue(BookingStatus.Pending);
         
         builder.Property(b => b.TotalPrice)
-            .IsRequired()
-            .HasPrecision(10, 2);
+            .IsRequired();
         
         builder.Property(b => b.CustomerNotes)
             .HasMaxLength(1000);

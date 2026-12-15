@@ -29,6 +29,8 @@ public class GetBookingsQueryHandler : IRequestHandler<GetBookingsQuery, PagedRe
         // For admins, show all bookings (we'll handle this in the service)
         
         return await _bookingService.GetAllAsync(
+            userId,
+            role,
             request.Status,
             request.FromDate,
             request.ToDate,

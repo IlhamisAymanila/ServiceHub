@@ -38,7 +38,7 @@ const MyServicesPage = () => {
           <h1 className="page-title">My Services</h1>
           <p className="page-subtitle">Manage your service offerings</p>
         </div>
-        <Link to="/services/create">
+        <Link to="/provider/services/create">
           <Button>Add New Service</Button>
         </Link>
       </div>
@@ -68,7 +68,7 @@ const MyServicesPage = () => {
                 </svg>
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No services yet</h3>
                 <p className="text-gray-500 mb-6">Create your first service to start accepting bookings.</p>
-                <Link to="/services/create">
+                <Link to="/provider/services/create">
                   <Button>Create Your First Service</Button>
                 </Link>
               </Card.Body>
