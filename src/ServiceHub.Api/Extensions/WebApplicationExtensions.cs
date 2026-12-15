@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ServiceHub.Api.Hubs;
+using ServiceHub.Api.Middleware;
 using ServiceHub.Infrastructure.Authentication;
 using ServiceHub.Infrastructure.Data;
 
@@ -26,8 +27,21 @@ public static class WebApplicationExtensions
         }
         
         // Security headers
+        app.UseForwardedHeaders();
+        app.UseCorrelationId();
         app.UseHttpsRedirection();
-        
+
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseHsts();
+        }
+
+        // Global exception handling - returns consistent problem-details responses
+        app.UseExceptionHandler();
+
+        // Rate limiting
+        app.UseRateLimiter();
+
         // CORS
         app.UseCors("AllowFrontend");
         
@@ -35,6 +49,9 @@ public static class WebApplicationExtensions
         app.UseAuthentication();
         app.UseAuthorization();
         
+        // Health checks (available in all environments)
+        app.MapHealthChecks("/health");
+
         // Map controllers
         app.MapControllers();
         
@@ -51,7 +68,7 @@ public static class WebApplicationExtensions
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ServiceHubDbContext>();
-        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        var passwordHasher = scope.ServiceProvider.GetRequiredService<ServiceHub.Infrastructure.Authentication.IPasswordHasher>();
         
         dbContext.Database.Migrate();
         

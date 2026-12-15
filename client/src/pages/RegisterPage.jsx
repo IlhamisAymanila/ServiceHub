@@ -6,11 +6,11 @@ import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon, BuildingOfficeIcon
 import { registerSchema } from '@/utils/validation';
 import { authService } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
-import { useMutation } from '@/hooks/useApi';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
+import Textarea from '@/components/ui/Textarea';
 import Card from '@/components/ui/Card';
 import Alert from '@/components/ui/Alert';
 
@@ -21,19 +21,17 @@ const RegisterPage = () => {
   const [selectedRole, setSelectedRole] = useState('Customer');
   const [error, setError] = useState(null);
 
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { role: 'Customer' },
   });
 
-  const { execute: registerMutation, loading } = useMutation(authService.register);
-
   const onSubmit = async (data) => {
     try {
       setError(null);
-      await registerMutation(data);
+      const newUser = await registerUser(data);
       toast.success('Account created successfully!');
-      navigate('/dashboard');
+      navigate(newUser?.role === 'Provider' ? '/provider/dashboard' : '/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed. Please try again.');
     }
@@ -57,8 +55,7 @@ const RegisterPage = () => {
                 <label className="label">I want to</label>
                 <div className="mt-2 grid grid-cols-2 gap-3">
                   {['Customer', 'Provider'].map((role) => (
-                    <button key={role} type="button" onClick={() => { setSelectedRole(role); register('role', { value: role }); }} className={`relative p-4 rounded-xl border-2 text-center transition-all ${selectedRole === role ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'}`}>
-                      <input type="radio" name="role" value={role} checked={selectedRole === role} onChange={() => register('role', { value: role })} className="sr-only" />
+                    <button key={role} type="button" onClick={() => { setSelectedRole(role); setValue('role', role); }} className={`relative p-4 rounded-xl border-2 text-center transition-all ${selectedRole === role ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'}`}>
                       <div className="flex flex-col items-center">
                         <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2 ${selectedRole === role ? 'bg-primary-100' : 'bg-gray-100'}`}>
                           {role === 'Customer' ? <UserIcon className={`h-6 w-6 ${selectedRole === role ? 'text-primary-600' : 'text-gray-400'}`} /> : <BuildingOfficeIcon className={`h-6 w-6 ${selectedRole === role ? 'text-primary-600' : 'text-gray-400'}`} />}
@@ -105,7 +102,7 @@ const RegisterPage = () => {
               <span className="ml-2 text-sm text-gray-600">I agree to the <Link to="/terms" className="text-primary-600 hover:text-primary-500">Terms of Service</Link> and <Link to="/privacy" className="text-primary-600 hover:text-primary-500">Privacy Policy</Link></span>
             </div>
 
-            <Button type="submit" className="w-full" loading={loading || isSubmitting}>Create Account</Button>
+            <Button type="submit" className="w-full" loading={isSubmitting}>Create Account</Button>
           </form>
         </Card.Body>
       </Card>

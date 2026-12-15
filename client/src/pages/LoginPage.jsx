@@ -4,9 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { EnvelopeIcon, LockClosedIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/outline';
 import { loginSchema } from '@/utils/validation';
-import { authService } from '@/services/authService';
 import { useAuth } from '@/context/AuthContext';
-import { useMutation } from '@/hooks/useApi';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
@@ -24,14 +22,18 @@ const LoginPage = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const { execute: loginMutation, loading } = useMutation(authService.login);
-
   const onSubmit = async (data) => {
     try {
       setError(null);
-      await loginMutation(data.email, data.password);
+      const loggedInUser = await login(data.email, data.password);
       toast.success('Welcome back!');
-      const from = location.state?.from?.pathname || '/dashboard';
+      const home =
+        loggedInUser?.role === 'Admin'
+          ? '/admin'
+          : loggedInUser?.role === 'Provider'
+            ? '/provider/dashboard'
+            : '/dashboard';
+      const from = location.state?.from?.pathname || home;
       navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Invalid email or password');
@@ -68,7 +70,7 @@ const LoginPage = () => {
                 <Link to="/forgot-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">Forgot password?</Link>
               </div>
 
-              <Button type="submit" className="w-full" loading={loading || isSubmitting}>Sign in</Button>
+              <Button type="submit" className="w-full" loading={isSubmitting}>Sign in</Button>
             </form>
 
             <div className="mt-6">

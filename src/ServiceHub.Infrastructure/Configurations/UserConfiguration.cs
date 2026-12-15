@@ -45,5 +45,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
+
+        builder.Property(u => u.SecurityStamp)
+            .HasMaxLength(512);
     }
 }

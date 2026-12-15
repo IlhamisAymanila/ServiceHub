@@ -62,7 +62,29 @@ npm install
 npm run dev
 ```
 
-### 4. Access the application
+### 4. Run locally on Windows without Docker
+The API needs a JWT key of at least 32 characters and a database. LocalDB works:
+
+```bash
+# Start the LocalDB instance once per machine
+"C:/Program Files/Microsoft SQL Server/170/Tools/Binn/SqlLocalDB.exe" start MSSQLLocalDB
+
+# Start the API (Development mode applies migrations and seed data)
+cd src/ServiceHub.Api
+JwtSettings__SecretKey="local-dev-secret-key-please-change-me-32chars" dotnet run --urls http://127.0.0.1:5000
+
+# In a second terminal, start the frontend
+cd client
+npm run dev
+```
+
+- Frontend: http://127.0.0.1:5173
+- API health: http://127.0.0.1:5000/health
+- Swagger (Development only): http://127.0.0.1:5000/swagger
+
+Do not commit `JwtSettings__SecretKey`. Use a different value outside local development.
+
+### 5. Access the application
 - Frontend: http://localhost:5173
 - API: http://localhost:5000
 - Swagger: http://localhost:5000/swagger

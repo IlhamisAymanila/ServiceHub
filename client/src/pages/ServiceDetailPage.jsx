@@ -208,7 +208,7 @@ const ServiceDetailPage = () => {
                 <p className="text-sm text-gray-600">{service.providerDescription || 'No description available.'}</p>
               </div>
               {user?.role === 'Provider' && user?.id === service.providerId && (
-                <Link to={'/services/edit/' + service.id} className="mt-4 block text-center">
+                <Link to={'/provider/services/edit/' + service.id} className="mt-4 block text-center">
                   <Button variant="outline">Edit Service</Button>
                 </Link>
               )}

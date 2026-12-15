@@ -61,8 +61,9 @@ public record CustomerDto(
     string? PhoneNumber,
     string? Address,
     string? City,
-    string? PostalCode
-) : UserDto(Id, Email, FirstName, LastName, PhoneNumber, "Customer", true, null);
+    string? PostalCode,
+    DateTime? LastLoginAt = null
+) : UserDto(Id, Email, FirstName, LastName, PhoneNumber, "Customer", true, LastLoginAt);
 
 /// <summary>
 /// Provider DTO
@@ -82,8 +83,9 @@ public record ProviderDto(
     string? WebsiteUrl,
     bool IsVerified,
     decimal AverageRating,
-    int ReviewCount
-) : UserDto(Id, Email, FirstName, LastName, PhoneNumber, "Provider", true, null);
+    int ReviewCount,
+    DateTime? LastLoginAt = null
+) : UserDto(Id, Email, FirstName, LastName, PhoneNumber, "Provider", true, LastLoginAt);
 
 /// <summary>
 /// Provider filter/query parameters
@@ -122,4 +124,19 @@ public record UpdateProviderRequest(
     string? BusinessPhone,
     string? WebsiteUrl,
     bool IsVerified
+);
+
+/// <summary>
+/// Change password request DTO
+/// </summary>
+public record ChangePasswordRequest(
+    string CurrentPassword,
+    string NewPassword
+);
+
+/// <summary>
+/// Deactivate account request DTO
+/// </summary>
+public record DeactivateAccountRequest(
+    string Password
 );

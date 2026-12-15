@@ -54,18 +54,26 @@ export const updateServiceSchema = createServiceSchema.extend({
   isActive: z.boolean(),
 });
 
-export const createAvailabilitySchema = z.object({
+// Base schema without refine - so we can extend it
+const baseAvailabilitySchema = z.object({
   dayOfWeek: z.number().min(0).max(6),
   startTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format (HH:mm)'),
   endTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, 'Invalid time format (HH:mm)'),
-}).refine((data) => data.startTime < data.endTime, {
+});
+
+// Create schema with refine
+export const createAvailabilitySchema = baseAvailabilitySchema.refine((data) => data.startTime < data.endTime, {
   message: 'Start time must be before end time',
   path: ['endTime'],
 });
 
-export const updateAvailabilitySchema = createAvailabilitySchema.extend({
+// Extend base schema, THEN apply refine
+export const updateAvailabilitySchema = baseAvailabilitySchema.extend({
   id: z.string().uuid('Invalid availability ID'),
   isActive: z.boolean(),
+}).refine((data) => data.startTime < data.endTime, {
+  message: 'Start time must be before end time',
+  path: ['endTime'],
 });
 
 export const createBookingSchema = z.object({
@@ -96,6 +104,25 @@ export const bookingFilterSchema = z.object({
   toDate: z.string().optional(),
   page: z.number().min(1).default(1),
   pageSize: z.number().min(1).max(100).default(10),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email('Invalid email address'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'Reset token is required'),
+  password: z.string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(100, 'Password must not exceed 100 characters')
+    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
+    .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
+    .regex(/[0-9]/, 'Password must contain at least one digit')
+    .regex(/[^a-zA-Z0-9]/, 'Password must contain at least one special character'),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: 'Passwords do not match',
+  path: ['confirmPassword'],
 });
 
 export const serviceFilterSchema = z.object({

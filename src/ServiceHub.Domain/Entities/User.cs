@@ -47,6 +47,20 @@ public abstract class User : BaseEntity
     /// Last login timestamp
     /// </summary>
     public DateTime? LastLoginAt { get; set; }
+    /// <summary>
+    /// Number of consecutive failed login attempts
+    /// </summary>
+    public int FailedLoginAttempts { get; set; } = 0;
+
+    /// <summary>
+    /// Lockout end timestamp (null if not locked out)
+    /// </summary>
+    public DateTime? LockoutEnd { get; set; }
+
+    /// <summary>
+    /// Security stamp for JWT token revocation
+    /// </summary>
+    public string? SecurityStamp { get; set; }
     
     /// <summary>
     /// Full name computed property

@@ -20,7 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
         
         // AutoMapper - registers all profiles
-        services.AddAutoMapper(typeof(MappingProfile).Assembly);
+        services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembly));
         
         // FluentValidation - registers all validators
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());

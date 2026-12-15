@@ -9,12 +9,19 @@ import {
   BellAlertIcon,
 } from '@heroicons/react/24/outline';
 
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon, roles: ['Customer', 'Provider', 'Admin'] },
-  { name: 'Services', href: '/services', icon: BuildingOfficeIcon, roles: ['Customer', 'Provider', 'Admin'] },
-  { name: 'My Bookings', href: '/bookings', icon: CalendarDaysIcon, roles: ['Customer', 'Provider'] },
-  { name: 'Availability', href: '/availability', icon: CalendarDaysIcon, roles: ['Provider'] },
-  { name: 'Profile', href: '/profile', icon: UsersIcon, roles: ['Customer', 'Provider'] },
+const customerNavigation = [
+  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
+  { name: 'Services', href: '/services', icon: BuildingOfficeIcon },
+  { name: 'My Bookings', href: '/bookings', icon: CalendarDaysIcon },
+  { name: 'Profile', href: '/profile', icon: UsersIcon },
+];
+
+const providerNavigation = [
+  { name: 'Dashboard', href: '/provider/dashboard', icon: HomeIcon },
+  { name: 'My Services', href: '/provider/services', icon: BuildingOfficeIcon },
+  { name: 'Bookings', href: '/provider/bookings', icon: CalendarDaysIcon },
+  { name: 'Availability', href: '/provider/availability', icon: CalendarDaysIcon },
+  { name: 'Profile', href: '/provider/profile', icon: UsersIcon },
 ];
 
 const adminNavigation = [
@@ -30,7 +37,11 @@ const Sidebar = ({ user, onClose }) => {
   const userRole = user?.role || 'Customer';
   const isAdmin = userRole === 'Admin';
 
-  const filteredNavigation = isAdmin ? adminNavigation : navigation.filter(nav => nav.roles.includes(userRole));
+  const filteredNavigation = isAdmin
+    ? adminNavigation
+    : userRole === 'Provider'
+      ? providerNavigation
+      : customerNavigation;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-auto">
